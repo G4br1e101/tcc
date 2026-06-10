@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ninja Dodge</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:linear-gradient(to bottom,#111,#222);
+    overflow:hidden;
+}
+
+.game{
+    width:1000px;
+    height:500px;
+    margin:30px auto;
+    position:relative;
+    overflow:hidden;
+    border:5px solid #ffffff;
+    background:linear-gradient(#333,#111);
+}
+
+/* HUD */
+
+.hud{
+    width:1000px;
+    margin:auto;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    font-size:24px;
+    margin-top:20px;
+}
+
+/* NINJA */
+
+.ninja{
+    width:70px;
+    height:70px;
+    position:absolute;
+    bottom:20px;
+    left:100px;
+}
+
+/* cabeça */
+.ninja::before{
+    content:"";
+    width:50px;
+    height:50px;
+    background:black;
+    border-radius:50%;
+    position:absolute;
+    top:0;
+    left:10px;
+}
+
+/* corpo */
+.ninja::after{
+    content:"";
+    width:40px;
+    height:35px;
+    background:#ffffff;
+    position:absolute;
+    bottom:0;
+    left:15px;
+    border-radius:10px;
+}
+
+/* olhos */
+.eye{
+    width:6px;
+    height:6px;
+    background:rgb(247, 247, 247);
+    border-radius:50%;
+    position:absolute;
+    top:22px;
+}
+
+.eye1{
+    left:22px;
+}
+
+.eye2{
+    left:40px;
+}
+
+/* OBJETOS */
+
+.object{
+    width:50px;
+    height:50px;
+    background:red;
+    position:absolute;
+    top:-60px;
+    border-radius:10px;
+}
+
+/* GAME OVER */
+
+.gameOver{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    color:white;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+}
+
+.gameOver h1{
+    font-size:60px;
+    margin-bottom:20px;
+}
+
+.gameOver button{
+    padding:15px 30px;
+    font-size:22px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:red;
+    color:white;
+}
+
+.title{
+    text-align:center;
+    color:white;
+    margin-top:20px;
+    font-size:45px;
+}
+
+.instructions{
+    text-align:center;
+    color:white;
+    margin-top:10px;
+    font-size:20px;
+}
+
+</style>
+</head>
+<body>
+
+<h1 class="title">🥷 Ninja Dodge</h1>
+
+<div class="instructions">
+A ← esquerda | D → direita | Desvie dos objetos!
+</div>
+
+<div class="hud">
+
+<div>Pontos: <span id="score">0</span></div>
+
+<div>Fase: <span id="level">1</span></div>
+
+<div>Vidas: <span id="lives">3</span></div>
+
+</div>
+
+<div class="game" id="game">
+
+<div class="ninja" id="ninja">
+
+<div class="eye eye1"></div>
+<div class="eye eye2"></div>
+
+</div>
+
+<div class="gameOver" id="gameOver">
+
+<h1>💀 GAME OVER</h1>
+
+<button onclick="location.reload()">
+Jogar Novamente
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const ninja = document.getElementById("ninja");
+
+const scoreText = document.getElementById("score");
+const levelText = document.getElementById("level");
+const livesText = document.getElementById("lives");
+
+const gameOverScreen =
+document.getElementById("gameOver");
+
+let ninjaX = 100;
+
+let score = 0;
+let level = 1;
+let lives = 3;
+
+let gameRunning = true;
+
+const keys = {
+    a:false,
+    d:false
+};
+
+/* CONTROLES */
+
+document.addEventListener("keydown",(e)=>{
+
+    const key = e.key.toLowerCase();
+
+    if(key === "a") keys.a = true;
+
+    if(key === "d") keys.d = true;
+
+});
+
+document.addEventListener("keyup",(e)=>{
+
+    const key = e.key.toLowerCase();
+
+    if(key === "a") keys.a = false;
+
+    if(key === "d") keys.d = false;
+
+});
+
+/* OBJETOS */
+
+let objects = [];
+
+function createObject(){
+
+    const obj = document.createElement("div");
+
+    obj.classList.add("object");
+
+    obj.style.left =
+        Math.random() * 930 + "px";
+
+    game.appendChild(obj);
+
+    objects.push({
+
+        element:obj,
+        x:parseInt(obj.style.left),
+        y:-60
+
+    });
+
+}
+
+/* FASES */
+
+function levelUp(){
+
+    level++;
+
+    levelText.innerHTML = level;
+
+    if(level <= 10){
+
+        createObject();
+
+    }
+
+}
+
+/* GAME OVER */
+
+function gameOver(){
+
+    gameRunning = false;
+
+    gameOverScreen.style.display = "flex";
+
+}
+
+/* LOOP */
+
+function update(){
+
+    if(!gameRunning) return;
+
+    /* MOVIMENTO */
+
+    if(keys.a){
+
+        ninjaX -= 8;
+
+    }
+
+    if(keys.d){
+
+        ninjaX += 8;
+
+    }
+
+    if(ninjaX < 0){
+
+        ninjaX = 0;
+
+    }
+
+    if(ninjaX > 930){
+
+        ninjaX = 930;
+
+    }
+
+    ninja.style.left = ninjaX + "px";
+
+    /* OBJETOS */
+
+    objects.forEach((obj,index)=>{
+
+        obj.y += 5 + (level * 0.8);
+
+        obj.element.style.top =
+            obj.y + "px";
+
+        /* COLISÃO */
+
+        if(
+
+            obj.y > 390 &&
+
+            obj.x < ninjaX + 60 &&
+
+            obj.x + 50 > ninjaX
+
+        ){
+
+            obj.element.remove();
+
+            objects.splice(index,1);
+
+            lives--;
+
+            livesText.innerHTML = lives;
+
+            if(lives <= 0){
+
+                gameOver();
+
+            }
+
+        }
+
+        /* PASSOU */
+
+        if(obj.y > 500){
+
+            score += 10;
+
+            scoreText.innerHTML = score;
+
+            obj.element.remove();
+
+            objects.splice(index,1);
+
+            if(score % 100 === 0){
+
+                levelUp();
+
+            }
+
+        }
+
+    });
+
+    requestAnimationFrame(update);
+
+}
+
+/* SPAWN */
+
+setInterval(()=>{
+
+    if(gameRunning){
+
+        createObject();
+
+    }
+
+},1000);
+
+/* INICIAR */
+
+createObject();
+
+update();
+
+</script>
+
+</body>
+</html>

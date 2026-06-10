@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+    player.x < finish.x + finish.w &&
+    player.x + player.width > finish.x &&
+    player.y < finish.y + finish.h &&
+    player.y + player.height > finish.y
+  ) {
+    nextLevel();
+  }
+}
+
+function nextLevel() {
+  if(level < levels.length) {
+    level++;
+    levelEl.textContent = level;
+
+    player.x = 100;
+    player.y = 300;
+    player.velocityY = 0;
+  } else {
+    alert('🎉 Você venceu o jogo! Pontuação final: ' + score);
+    location.reload();
+  }
+}
+
+function loseLife() {
+  lives--;
+  livesEl.textContent = lives;
+
+  if(lives <= 0) {
+    alert('💀 Game Over!');
+    location.reload();
+  }
+
+  player.x = 100;
+  player.y = 300;
+  player.velocityY = 0;
+}
+
+function drawBackground() {
+  ctx.fillStyle = '#87ceeb';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(100, 80, 40, 0, Math.PI * 2);
+  ctx.arc(140, 80, 50, 0, Math.PI * 2);
+  ctx.arc(180, 80, 40, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function update() {
+  if(!gameStarted) return;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  drawBackground();
+  movePlayer();
+  drawPlatforms();
+  drawCoins();
+  drawFinish();
+  drawPlayer();
+
+  requestAnimationFrame(update);
+}
+
+window.addEventListener('keydown', e => {
+  keys[e.key] = true;
+
+  if((e.key === ' ' || e.key === 'ArrowUp') && !player.jumping) {
+    player.velocityY = -14;
+    player.jumping = true;
+  }
+});
+
+window.addEventListener('keyup', e => {
+  keys[e.key] = false;
+});
+</script>
+
+</body>
+</html>
+
